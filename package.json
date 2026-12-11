@@ -1,3 +1,9 @@
 {
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/prepare-site.mjs"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.12"
+  }
 }

@@ -1,0 +1,13 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/conditions/pmos",
+      "destination": "/conditions/pcos",
+      "permanent": true
+    }
+  ]
+}
