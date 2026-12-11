@@ -27,19 +27,24 @@
     const wrapper = element('div', null, 'research-table-wrap');
     const table = element('table', null, 'research-table');
     table.setAttribute('aria-label', label);
-    const header = table.createTHead().insertRow();
+    const thead = element('thead');
+    const header = element('tr');
+    thead.append(header);
+    table.append(thead);
     for (const column of columns) {
       const cell = element('th', column);
       cell.scope = 'col';
       header.append(cell);
     }
-    const body = table.createTBody();
+    const body = element('tbody');
+    table.append(body);
     for (const values of rows) {
-      const row = body.insertRow();
+      const row = element('tr');
+      body.append(row);
       const name = element('th', values[0]);
       name.scope = 'row';
       row.append(name);
-      for (const value of values.slice(1)) row.insertCell().textContent = value;
+      for (const value of values.slice(1)) row.append(element('td', value));
     }
     wrapper.append(table);
     return wrapper;
@@ -65,13 +70,13 @@
     topic(section, 'Complete-coverage score',
       'A complete score requires a resolved eligibility decision for every sampled record, a supported decision for female inclusion and sex reporting on every included record, a computable median, and a documented eligible corpus size and consistency synthesis. When any of these is missing, the complete score is withheld rather than estimated.');
     topic(section, 'Sex-reporting levels',
-      'Sex reporting is coded 0 to 3 from the full article where available. Level 0 means pooled or non-sex-specific reporting only, or adjustment for sex without any stratified result. Level 1 means participant sex is reported demographically, as sample composition or counts. Level 2 means an explicit sex-stratified outcome, or sex as a predictor with an effect estimate. Level 3 means a formal statistical test of a sex difference, interaction or moderation, including a null test, or a sex comparison that is the primary aim with a reported result. Levels 2 and 3 both count as reporting results by sex; the distinction records how strong the analysis is, not whether it happened. A record is left unresolved rather than coded 0 or 1 from an abstract alone, because absence of a sex result in an abstract does not establish absence in the article.');
+      'The release uses four codes. Level 0 requires full-text evidence of pooled or non-sex-specific reporting. Level 1 covers sample composition or use of sex as an adjustment variable without a qualifying outcome analysis. Level 2 covers a sex-stratified outcome or another qualifying sex-specific result. Level 3 covers a reported primary sex comparison or formal sex interaction or moderation test, including null results. Levels 2 and 3 count toward the headline reporting measure. An explicit result can be coded from an abstract. A negative decision needs evidence from the full paper. Unresolved records stay unknown.');
     topic(section, 'Provisional evidence score',
       'While coverage is incomplete, the pilot also reports a provisional evidence score. It keeps the same four components and the same weights. Each component is calculated only from records with a supported decision, and its numerator and denominator are shown. Unknown values are excluded from the denominators and are never converted to zero or to “not reported”. An unavailable component keeps its weight and is reported as a gap instead of being dropped or reweighted, so the provisional value states how many of the 100 weight points it actually covers.');
     paragraph(section, 'The provisional score is not comparable to a complete score, and it does not replace the March 2025 Gap Index figures. Incomplete reporting, unresolved eligibility and limited full-text access can bias it in either direction. Every record behind it, including its coded values, unknown fields and review status, is published in the downloadable study ledger.');
     paragraph(section, 'The original hosted extraction ran on part of the ADHD sample, and 25 abstracts have initial independent human labels. Larger benchmark validation, double coding, and review of unresolved or conflicting evidence remain outstanding. The pilot does not change the March 2025 Gap Index scores.');
-    paragraph(section, 'Audit date: 26 November 2026.');
-    section.append(link('Explore ADHD research representation →', '#/conditions/adhd/pilot'));
+    paragraph(section, 'The ADHD pilot release is documented in the 8 December 2026 methodology revision.');
+    section.append(link('Explore ADHD research representation →', '/conditions/adhd/pilot'));
     return section;
   }
 
@@ -90,67 +95,6 @@
     if (detail) tile.append(element('p', detail, 'pilot-metric__detail'));
     if (projected) tile.append(element('p', projected, 'pilot-metric__projected'));
     return tile;
-  }
-
-  function findingsSection() {
-    const adhd = typeof window.getConditionBySlug === 'function'
-      ? window.getConditionBySlug('adhd') : null;
-    if (!adhd || !adhd.findings) return null;
-    const section = element('section', null, 'findings-section pilot-findings');
-    section.append(element('h2', 'Female-Specific Findings', 'heading-lg findings-section__title'));
-    const categories = ['symptoms', 'diagnosis', 'prevalence', 'treatment'];
-    const labels = { symptoms: 'Symptoms', diagnosis: 'Diagnosis', prevalence: 'Prevalence', treatment: 'Treatment' };
-    const tabs = element('div', null, 'category-tabs');
-    tabs.setAttribute('role', 'tablist');
-    const panels = {};
-    categories.forEach((cat, index) => {
-      const tab = element('button', labels[cat], 'category-tab');
-      tab.type = 'button';
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
-      tab.id = `tab-${cat}`;
-      tab.setAttribute('aria-controls', `panel-${cat}`);
-      if (index === 0) tab.classList.add('category-tab--active');
-      tab.addEventListener('click', () => {
-        tabs.querySelectorAll('.category-tab').forEach(other => {
-          other.classList.remove('category-tab--active');
-          other.setAttribute('aria-selected', 'false');
-        });
-        Object.values(panels).forEach(panel => { panel.hidden = true; });
-        tab.classList.add('category-tab--active');
-        tab.setAttribute('aria-selected', 'true');
-        panels[cat].hidden = false;
-      });
-      tabs.append(tab);
-      const panel = element('div', null, 'findings-section__content');
-      panel.id = `panel-${cat}`;
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', `tab-${cat}`);
-      panel.hidden = index !== 0;
-      const findings = adhd.findings[cat] || [];
-      if (!findings.length) {
-        panel.append(element('p', 'No findings currently indexed for this category.', 'findings-section__empty'));
-      } else {
-        findings.forEach(finding => {
-          const card = element('div', null, 'finding-card');
-          card.append(element('p', finding.text, 'finding-card__text body-lg'));
-          const citation = element('div', null, 'finding-card__citation');
-          const arrow = element('span', '↳');
-          arrow.setAttribute('aria-hidden', 'true');
-          const anchor = element('a', `${finding.citation} · PMID ${finding.pmid}`);
-          anchor.href = `https://pubmed.ncbi.nlm.nih.gov/${finding.pmid}`;
-          anchor.target = '_blank';
-          anchor.rel = 'noopener noreferrer';
-          citation.append(arrow, anchor);
-          card.append(citation);
-          panel.append(card);
-        });
-      }
-      panels[cat] = panel;
-    });
-    section.append(tabs);
-    categories.forEach(cat => section.append(panels[cat]));
-    return section;
   }
 
   function breakdownTable(p) {
@@ -295,7 +239,7 @@
     const links = element('div', null, 'pilot-links');
     const download = link('Download the public study ledger (CSV) ↓', 'assets/adhd-pilot-records.csv');
     download.download = 'verity-adhd-pilot-records.csv';
-    links.append(download, link('Read the methodology →', '#/about'));
+    links.append(download, link('Read the methodology →', '/about'));
     block.append(links);
     return block;
   }
@@ -316,8 +260,7 @@
     }
     section.append(metricsBlock(data));
 
-    const findings = findingsSection();
-    if (findings) section.append(findings);
+    section.append(link('See the ADHD condition overview →', '/conditions/adhd'));
 
     const p = data.provisional;
     if (p) {
@@ -356,12 +299,12 @@
 
     section.append(detailsSection('Limitations and how to read this', content => {
       topic(content, 'Sex-reporting levels',
-        'Sex reporting is coded 0 to 3 from the full article where available. Level 0 means pooled or non-sex-specific reporting only, or adjustment for sex without any stratified result. Level 1 means participant sex is reported demographically, as sample composition or counts. Level 2 means an explicit sex-stratified outcome, or sex as a predictor with an effect estimate. Level 3 means a formal statistical test of a sex difference, interaction or moderation, including a null test, or a sex comparison that is the primary aim with a reported result. Levels 2 and 3 both count as reporting results by sex; the distinction records how strong the analysis is, not whether it happened. A record is left unresolved rather than coded 0 or 1 from an abstract alone, because absence of a sex result in an abstract does not establish absence in the article.');
+        'The release uses four codes. Level 0 requires full-text evidence of pooled or non-sex-specific reporting. Level 1 covers sample composition or use of sex as an adjustment variable without a qualifying outcome analysis. Level 2 covers a sex-stratified outcome or another qualifying sex-specific result. Level 3 covers a reported primary sex comparison or formal sex interaction or moderation test, including null results. Levels 2 and 3 count toward the headline reporting measure. An explicit result can be coded from an abstract. A negative decision needs evidence from the full paper. Unresolved records stay unknown.');
       topic(content, 'What this score is not',
         scoreMeaning);
       paragraph(content, 'The provisional score is not comparable to a complete score, and it does not replace the March 2025 Gap Index figures. Incomplete reporting, unresolved eligibility and limited full-text access can bias it in either direction. Every record behind it, including its coded values, unknown fields and review status, is published in the downloadable study ledger.');
       paragraph(content, 'Coding is AI-assisted and reviewed against saved sources, but not independently validated: there is no completed double-coding, adjudication or inter-rater agreement study behind these figures. Coverage of full text is partial, because many articles are closed access.');
-      paragraph(content, 'Audit date: 26 November 2026.');
+      paragraph(content, 'The ADHD pilot release is documented in the 8 December 2026 methodology revision.');
     }));
 
     if (data.examples?.length) {
