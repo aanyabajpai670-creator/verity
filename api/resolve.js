@@ -113,7 +113,7 @@ Invite the user to ask more about this condition.`,
         template:
 `Here's an interesting one: ${random.name} had a March 2025 Representation Score of ${random.score}/100. ${random.summary}`,
 
-        link: `#/conditions/${random.slug}`
+        link: `/conditions/${random.slug}`
     };
 }
 if (SMALL_TALK.howareyou.test(text)) {
@@ -167,7 +167,7 @@ Here are a few things you can ask:
 }
 
 function buildConditionResolution(condition) {
-  const link = `#/conditions/${condition.slug}`;
+  const link = `/conditions/${condition.slug}`;
   const gapLabel = GAP_TYPE_LABELS[condition.gapType];
 
   return {

@@ -27,7 +27,7 @@ import { normalize, resolveIntent, resolveAction, GROUND_TRUTH, CONDITION_LIST_T
 import { isPersonalMedicalRequest, MEDICAL_ADVICE_REFUSAL } from '../lib/safety.js';
 import { phraseFacts, routeConversation, repairRouterFormat } from '../lib/groq.js';
 
-const SITE_BASE_URL = 'https://verityproject.xyz/';
+const SITE_BASE_URL = 'https://verityproject.xyz';
 
 function appendLinkToReply(reply, link) {
   if (!link) return reply;
