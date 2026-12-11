@@ -7,11 +7,21 @@ window.renderVerityAdhdPilotPage = function renderVerityAdhdPilotPage(main) {
   const breadcrumb = document.createElement('nav');
   breadcrumb.className = 'breadcrumb';
   breadcrumb.setAttribute('aria-label', 'Breadcrumb');
-  const back = document.createElement('a');
-  back.className = 'breadcrumb__link';
-  back.href = '#/conditions/adhd';
-  back.textContent = '← ADHD overview';
-  breadcrumb.append(back);
+  for (const [label, href] of [['Home', '/'], ['Gap Index', '/gap-index'], ['ADHD', '/conditions/adhd']]) {
+    const link = document.createElement('a');
+    link.className = 'breadcrumb__link';
+    link.href = href;
+    link.textContent = label;
+    const separator = document.createElement('span');
+    separator.className = 'breadcrumb__separator';
+    separator.setAttribute('aria-hidden', 'true');
+    separator.textContent = '/';
+    breadcrumb.append(link, separator);
+  }
+  const current = document.createElement('span');
+  current.setAttribute('aria-current', 'page');
+  current.textContent = 'Pilot audit';
+  breadcrumb.append(current);
   wrapper.append(breadcrumb);
 
   const section = window.VerityResearch?.pilotSection?.();

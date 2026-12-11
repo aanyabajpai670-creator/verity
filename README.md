@@ -17,7 +17,7 @@ Many studies include women without reporting whether results differ by sex. Veri
 - **Condition search:** Find a profile by condition name or supported search term.
 - **Evidence indicators:** Review a 0–100 representation score, one of four research-gap categories, and a five-level evidence-quality rating.
 - **Verity assistant:** Ask general questions about the index, its measures, and supported condition data. A local safety check declines requests for personal medical advice.
-- **Responsive interface:** A single-page experience with hash-based routes.
+- **Responsive interface:** Crawlable HTML for each research page with interactive filters and navigation.
 
 ## How the index is organized
 
@@ -32,7 +32,7 @@ The underlying data is curated in the repository. Read each profile's methodolog
 
 ## Tech stack
 
-- HTML5, CSS, and browser-native JavaScript modules; no frontend framework or build step.
+- HTML5, CSS, and browser-native JavaScript. A Node.js build renders the public research pages to HTML.
 - Node.js ES modules for Vercel serverless functions in `api/`.
 - Shared assistant, condition, FAQ, and safety logic in `lib/`.
 - Groq Chat Completions API for optional natural-language phrasing in the assistant. The application resolves facts locally before asking the model to phrase them.
@@ -42,7 +42,7 @@ The underlying data is curated in the repository. Read each profile's methodolog
 
 ### Full app, including API routes
 
-1. Install Node.js and the Vercel CLI. The project has no npm package dependencies or build step. Vercel documents the CLI installation and local development commands in its [CLI guide](https://vercel.com/docs/cli) and [`vercel dev` reference](https://vercel.com/docs/cli/dev).
+1. Install Node.js and the Vercel CLI. Vercel documents the CLI installation and local development commands in its [CLI guide](https://vercel.com/docs/cli) and [`vercel dev` reference](https://vercel.com/docs/cli/dev).
 
    ```sh
    npm install --global vercel
@@ -53,6 +53,7 @@ The underlying data is curated in the repository. Read each profile's methodolog
    ```sh
    git clone https://github.com/aanyabajpai670-creator/verity.git
    cd verity
+   npm install
    ```
 
 3. If prompted, sign in to Vercel and link this local directory to a Vercel project. Create a local environment file and add a Groq key to enable assistant phrasing:
@@ -75,27 +76,31 @@ The frontend and deterministic API responses can run without a Groq key, but ass
 
 ### Frontend preview only
 
-To preview the static interface without the serverless API, run a local web server from the project directory:
+Build and preview the site from the project directory:
 
 ```sh
-python3 -m http.server 8000
+npm install
+npm run build
+node dev-preview.mjs
 ```
 
-Then open `http://localhost:8000`. The assistant's `/api` requests require the full Vercel setup above.
+Open `http://127.0.0.1:8000`. The local server serves the generated pages and the chatbot handler. Use `vercel dev` above to run the other Vercel endpoints.
 
 ## Use the app
 
-- `#/` — Home and condition search
-- `#/conditions/<slug>` — Condition profile, for example `#/conditions/adhd`
-- `#/gap-index` — Filterable and sortable Research Gap Index
-- `#/conditions/adhd/pilot` — ADHD audit snapshot, scoring inputs, and source-linked evidence
-- `#/about` — Project and methodology information
+- `/` — Home and condition search
+- `/conditions/<slug>` — Condition profile, for example `/conditions/adhd`
+- `/gap-index` — Filterable and sortable Research Gap Index
+- `/conditions/adhd/pilot` — ADHD audit snapshot, scoring inputs, and source-linked evidence
+- `/about` — Project information and corrections
+- `/methodology` — Research methods and scoring rules
+- `/methodology.pdf` — Full research methodology, revised 8 December 2026
 
 Use the profile citations and methodology notes to follow a finding back to its source. The assistant is for general questions about Verity's data and does not provide personal diagnosis or treatment advice.
 
 ## ADHD pilot preview
 
-Run `python3 scripts/adhd_pilot.py` to regenerate the preview snapshot from the saved extraction records without any network calls. Run `node dev-preview.mjs` and open `http://127.0.0.1:8000/#/conditions/adhd/pilot`.
+Run `python3 scripts/adhd_pilot.py` to regenerate the preview snapshot from the saved extraction records without any network calls. Run `npm run build` and then `node dev-preview.mjs`. Open `http://127.0.0.1:8000/conditions/adhd/pilot`.
 
 The build reads the prompt-versioned checkpoints in `research/adhd-pilot-v2/<version>/`, which were produced from locally cached article text. Those full-text caches are copyrighted and are therefore excluded from the repository (`research/fulltext/`, `research/adhd-pilot-v2/sources/`). If a cache file is missing the build stops with an explicit error rather than publishing numbers that disagree with the reviewed ledger. To reproduce the published snapshot you need the same caches; without them the previously published `report.json` and `assets/adhd-pilot*.{js,csv}` remain the authoritative output.
 
@@ -114,7 +119,9 @@ The revised calculation uses the 25/25/35/15 weights from the methodology specif
 ## Project layout
 
 ```text
-index.html       Main hosted application
+index.html       Shared HTML template
+scripts/prepare-site.mjs  Static page and sitemap build
+methodology.pdf  Downloadable research methodology
 index_multi.html Alternate modular frontend entry point
 assets/          Logo and static imagery
 css/             Styles and design tokens
@@ -123,7 +130,7 @@ api/             Vercel serverless function entry points
 lib/             Shared server-side condition, FAQ, safety, and Groq logic
 ```
 
-The browser condition data is in `js/data/conditions.js`; assistant condition data and routing logic are maintained in `lib/`. Keep both representations aligned when updating condition information.
+The published site renders condition records defined in `js/site.js`. The alternate modular entry point uses `js/data/conditions.js`. Assistant condition data and routing logic are maintained in `lib/`. Keep both representations aligned when updating condition information.
 
 ## Configuration
 
@@ -136,7 +143,7 @@ For production, set these in the Vercel project environment settings. The local 
 
 ## Deploy
 
-The production site is hosted at [verityproject.xyz](https://verityproject.xyz). To deploy a separate copy, import the repository into Vercel, set the server-side environment variables above, and deploy. Vercel serves `index.html` and maps files in `api/` to serverless routes.
+The production site is hosted at [verityproject.xyz](https://verityproject.xyz). To deploy a separate copy, import the repository into Vercel, set the server-side environment variables above, and deploy. Vercel runs `npm run build`, serves the HTML and static assets in `dist/`, and maps files in `api/` to serverless routes. The same build generates `sitemap.xml`, `robots.txt`, and the 404 page.
 
 ## Data and safety notes
 
