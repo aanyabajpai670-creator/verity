@@ -2,7 +2,7 @@
   'use strict';
 
   const FALLBACK_MESSAGE =
-    "Sorry, I'm having trouble connecting right now. In the meantime, you can browse conditions from the Gap Index, or reach us at verityproject.info@gmail.com.";
+    "Sorry, I'm having trouble connecting right now. In the meantime, you can browse conditions from the Gap Index, or reach us at aanya@verityproject.xyz.";
   const WELCOME_MESSAGE =
     "Hi! I can help you find a condition's representation score, explain how Verity works, or point you to the right place to reach out. What would you like to know?";
 

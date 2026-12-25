@@ -91,11 +91,11 @@ export function renderFooter(container) {
   copyright.textContent = `\u00A9 ${new Date().getFullYear()} Verity`;
 
   const emailLink = document.createElement('a');
-  emailLink.href = 'mailto:verityproject.info@gmail.com';
+  emailLink.href = 'mailto:aanya@verityproject.xyz';
   emailLink.className = 'footer__link';
   emailLink.style.display = 'block';
   emailLink.style.marginTop = 'var(--space-1)';
-  emailLink.textContent = 'Contact: verityproject.info@gmail.com';
+  emailLink.textContent = 'Contact: aanya@verityproject.xyz';
 
   legalCol.appendChild(legalHeading);
   legalCol.appendChild(disclaimer);

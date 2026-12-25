@@ -220,7 +220,7 @@ export default async function handler(req, res) {
     console.error('Unhandled error in /api/chat:', err);
     return res.status(200).json({
       reply:
-        "Something went wrong on my end. You can try again, or reach us directly at verityproject.info@gmail.com.",
+        "Something went wrong on my end. You can try again, or reach us directly at aanya@verityproject.xyz.",
       link: null,
     });
   }
