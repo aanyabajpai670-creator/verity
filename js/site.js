@@ -2412,159 +2412,7 @@ function createRankedItem(condition) {
 
 
 
-/**
- * Render the condition detail page.
- * @param {HTMLElement} container
- * @param {Object} condition - Full condition data object
- */
-function renderConditionPage(container, condition) {
-  container.textContent = '';
-
-  const page = document.createElement('div');
-  page.className = 'condition-page';
-
-  const wrapper = document.createElement('div');
-  wrapper.className = 'container';
-
-  // ── 1. Breadcrumb ──
-  const breadcrumb = document.createElement('nav');
-  breadcrumb.className = 'breadcrumb';
-  breadcrumb.setAttribute('aria-label', 'Breadcrumb');
-
-  const homeLink = document.createElement('a');
-  homeLink.href = '/';
-  homeLink.className = 'breadcrumb__link';
-  homeLink.textContent = 'Home';
-
-  const sep = document.createElement('span');
-  sep.className = 'breadcrumb__separator';
-  sep.setAttribute('aria-hidden', 'true');
-  sep.textContent = '/';
-
-  const current = document.createElement('span');
-  current.className = 'breadcrumb__current';
-  current.setAttribute('aria-current', 'page');
-  current.textContent = conditionDisplayName(condition);
-
-  const gapLink = document.createElement('a');
-  gapLink.href = '/gap-index';
-  gapLink.className = 'breadcrumb__link';
-  gapLink.textContent = 'Gap Index';
-  breadcrumb.append(homeLink, sep, gapLink, sep.cloneNode(true), current);
-  wrapper.appendChild(breadcrumb);
-
-  // ── 2. Condition Header ──
-  const header = document.createElement('header');
-  header.className = 'condition-header';
-
-  const headerText = document.createElement('div');
-  headerText.className = 'condition-header__text';
-
-  const h1 = document.createElement('h1');
-  h1.className = 'display-lg';
-  h1.textContent = `${conditionDisplayName(condition)} Research and Representation`;
-
-  const desc = document.createElement('p');
-  desc.className = 'body-lg';
-  desc.style.color = 'var(--color-graphite)';
-  desc.textContent = condition.description;
-
-  const reviewed = document.createElement('p');
-  reviewed.className = 'body-sm';
-  reviewed.style.color = 'var(--color-ash)';
-  reviewed.textContent = `Last reviewed: ${condition.lastReviewed}`;
-
-  headerText.appendChild(h1);
-  headerText.appendChild(desc);
-  headerText.appendChild(reviewed);
-  if (condition.slug === 'endometriosis') {
-    const scoringNote = document.createElement('p');
-    scoringNote.className = 'body-md';
-    scoringNote.textContent = 'Female enrollment is expected in most endometriosis research. A high enrollment share by itself says little about how many studies exist, their quality or how well they cover the range of people affected.';
-    headerText.appendChild(scoringNote);
-  }
-
-  const headerBadge = document.createElement('div');
-  headerBadge.className = 'condition-header__badge';
-  headerBadge.appendChild(createGapTypeBadge(condition.gapType, { size: 'large' }));
-
-  header.appendChild(headerText);
-  header.appendChild(headerBadge);
-  wrapper.appendChild(header);
-
-  // ── 3. Representation Metrics Panel ──
-  const panelTitle = document.createElement('h2');
-  panelTitle.className = 'heading-lg representation-panel__title';
-  panelTitle.textContent = 'Representation Metrics';
-  if (condition.slug === 'adhd') {
-    const pilotLink = document.createElement('a');
-    pilotLink.href = '/conditions/adhd/pilot';
-    pilotLink.className = 'research-link';
-    pilotLink.textContent = 'Explore ADHD research representation →';
-    headerText.appendChild(pilotLink);
-  }
-
-  const panel = document.createElement('div');
-  panel.className = 'representation-panel';
-
-  const m = condition.metrics;
-
-  panel.appendChild(panelTitle);
-
-  panel.appendChild(createMetricTile({
-    value: `~${m.totalStudies.toLocaleString()}`,
-    label: 'Total Studies',
-    tooltip: 'Total number of studies identified in systematic search',
-  }));
-
-  panel.appendChild(createMetricTile({
-    value: `~${m.studiesIncludingWomen.percent}%`,
-    label: 'Studies Including Women',
-    sublabel: `~${m.studiesIncludingWomen.absolute} studies`,
-    tooltip: 'Studies that included female participants',
-  }));
-
-  panel.appendChild(createMetricTile({
-    value: `~${m.femaleOnlyStudies.percent}%`,
-    label: 'Female-Only Studies',
-    sublabel: `~${m.femaleOnlyStudies.absolute} studies`,
-    tooltip: 'Studies conducted exclusively with female cohorts',
-  }));
-
-  panel.appendChild(createMetricTile({
-    value: `~${m.sexDisaggregated.percent}%`,
-    label: 'Sex-Disaggregated',
-    sublabel: `~${m.sexDisaggregated.absolute} studies`,
-    tooltip: 'Studies that analyzed results separately by sex',
-  }));
-
-  // Evidence Quality tile (special — embeds the dots component)
-  const eqTile = document.createElement('div');
-  eqTile.className = 'metric-tile';
-  const eqLabel = document.createElement('div');
-  eqLabel.className = 'metric-tile__label label-text';
-  eqLabel.textContent = 'Evidence Quality';
-  eqTile.appendChild(createEvidenceQuality(m.evidenceQuality, { showLabel: true }));
-  eqTile.appendChild(eqLabel);
-  panel.appendChild(eqTile);
-
-  // Representation Score (highlight)
-  panel.appendChild(createMetricTile({
-    value: m.representationScore,
-    label: 'Representation Score',
-    sublabel: '/100',
-    highlight: true,
-    tooltip: 'Composite score reflecting overall female representation quality',
-  }));
-
-  wrapper.appendChild(panel);
-
-  if (condition.slug === 'adhd' && window.verityAdhdPilot) {
-    const coverage = window.VerityResearch?.coverageSection?.(window.verityAdhdPilot, true);
-    if (coverage) wrapper.appendChild(coverage);
-  }
-
-  // ── 4. Female-Specific Findings ──
+function createFindingsSection(condition) {
   const findingsSection = document.createElement('section');
   findingsSection.className = 'findings-section';
 
@@ -2675,7 +2523,190 @@ function renderConditionPage(container, condition) {
   categories.forEach(cat => {
     findingsSection.appendChild(contentPanels[cat]);
   });
-  wrapper.appendChild(findingsSection);
+  return findingsSection;
+}
+
+function addAuditFindings(audit) {
+  const metrics = audit.querySelector('.pilot-metrics');
+  if (!metrics) return;
+  const overview = audit.querySelector('a[href="/conditions/adhd"]');
+  if (overview) overview.href = '/conditions/adhd#adhd-overview';
+  const findings = createFindingsSection(getConditionBySlug('adhd'));
+  const source = document.createElement('p');
+  source.className = 'body-md';
+  source.textContent = 'From the ADHD condition overview, separate from the pilot audit.';
+  findings.querySelector('h2').after(source);
+  metrics.after(findings);
+  const download = metrics.querySelector('a[download]');
+  if (download) download.href = '/assets/adhd-pilot-records.csv';
+}
+
+/**
+ * Render the condition detail page.
+ * @param {HTMLElement} container
+ * @param {Object} condition - Full condition data object
+ */
+function renderConditionPage(container, condition) {
+  container.textContent = '';
+
+  const page = document.createElement('div');
+  page.className = 'condition-page';
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'container';
+
+  // ── 1. Breadcrumb ──
+  const breadcrumb = document.createElement('nav');
+  breadcrumb.className = 'breadcrumb';
+  breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+
+  const homeLink = document.createElement('a');
+  homeLink.href = '/';
+  homeLink.className = 'breadcrumb__link';
+  homeLink.textContent = 'Home';
+
+  const sep = document.createElement('span');
+  sep.className = 'breadcrumb__separator';
+  sep.setAttribute('aria-hidden', 'true');
+  sep.textContent = '/';
+
+  const current = document.createElement('span');
+  current.className = 'breadcrumb__current';
+  current.setAttribute('aria-current', 'page');
+  current.textContent = conditionDisplayName(condition);
+
+  const gapLink = document.createElement('a');
+  gapLink.href = '/gap-index';
+  gapLink.className = 'breadcrumb__link';
+  gapLink.textContent = 'Gap Index';
+  breadcrumb.append(homeLink, sep, gapLink, sep.cloneNode(true), current);
+  wrapper.appendChild(breadcrumb);
+
+  const audit = condition.slug === 'adhd' && window.verityAdhdPilot?.projection
+    ? window.VerityResearch?.pilotSection() : null;
+  if (audit) {
+    const title = audit.querySelector('h2');
+    const heading = document.createElement('h1');
+    heading.id = title.id;
+    heading.className = title.className;
+    heading.textContent = title.textContent;
+    title.replaceWith(heading);
+    addAuditFindings(audit);
+    wrapper.appendChild(audit);
+  }
+
+  // ── 2. Condition Header ──
+  const header = document.createElement('header');
+  header.className = 'condition-header';
+
+  const headerText = document.createElement('div');
+  headerText.className = 'condition-header__text';
+
+  const h1 = document.createElement(audit ? 'h2' : 'h1');
+  h1.className = 'display-lg';
+  h1.textContent = audit ? 'ADHD condition overview' : `${conditionDisplayName(condition)} Research and Representation`;
+  if (audit) {
+    header.id = 'adhd-overview';
+    header.style.scrollMarginTop = '100px';
+  }
+
+  const desc = document.createElement('p');
+  desc.className = 'body-lg';
+  desc.style.color = 'var(--color-graphite)';
+  desc.textContent = condition.description;
+
+  const reviewed = document.createElement('p');
+  reviewed.className = 'body-sm';
+  reviewed.style.color = 'var(--color-ash)';
+  reviewed.textContent = `Last reviewed: ${condition.lastReviewed}`;
+
+  headerText.appendChild(h1);
+  headerText.appendChild(desc);
+  headerText.appendChild(reviewed);
+  if (condition.slug === 'endometriosis') {
+    const scoringNote = document.createElement('p');
+    scoringNote.className = 'body-md';
+    scoringNote.textContent = 'Female enrollment is expected in most endometriosis research. A high enrollment share by itself says little about how many studies exist, their quality or how well they cover the range of people affected.';
+    headerText.appendChild(scoringNote);
+  }
+
+  const headerBadge = document.createElement('div');
+  headerBadge.className = 'condition-header__badge';
+  headerBadge.appendChild(createGapTypeBadge(condition.gapType, { size: 'large' }));
+
+  header.appendChild(headerText);
+  header.appendChild(headerBadge);
+  wrapper.appendChild(header);
+
+  // ── 3. Representation Metrics Panel ──
+  const panelTitle = document.createElement('h2');
+  panelTitle.className = 'heading-lg representation-panel__title';
+  panelTitle.textContent = 'Representation Metrics';
+  if (condition.slug === 'adhd' && !audit) {
+    const pilotLink = document.createElement('a');
+    pilotLink.href = '/conditions/adhd/pilot';
+    pilotLink.className = 'research-link';
+    pilotLink.textContent = 'Explore ADHD research representation →';
+    headerText.appendChild(pilotLink);
+  }
+
+  const panel = document.createElement('div');
+  panel.className = 'representation-panel';
+
+  const m = condition.metrics;
+
+  panel.appendChild(panelTitle);
+
+  panel.appendChild(createMetricTile({
+    value: `~${m.totalStudies.toLocaleString()}`,
+    label: 'Total Studies',
+    tooltip: 'Total number of studies identified in systematic search',
+  }));
+
+  panel.appendChild(createMetricTile({
+    value: `~${m.studiesIncludingWomen.percent}%`,
+    label: 'Studies Including Women',
+    sublabel: `~${m.studiesIncludingWomen.absolute} studies`,
+    tooltip: 'Studies that included female participants',
+  }));
+
+  panel.appendChild(createMetricTile({
+    value: `~${m.femaleOnlyStudies.percent}%`,
+    label: 'Female-Only Studies',
+    sublabel: `~${m.femaleOnlyStudies.absolute} studies`,
+    tooltip: 'Studies conducted exclusively with female cohorts',
+  }));
+
+  panel.appendChild(createMetricTile({
+    value: `~${m.sexDisaggregated.percent}%`,
+    label: 'Sex-Disaggregated',
+    sublabel: `~${m.sexDisaggregated.absolute} studies`,
+    tooltip: 'Studies that analyzed results separately by sex',
+  }));
+
+  // Evidence Quality tile (special — embeds the dots component)
+  const eqTile = document.createElement('div');
+  eqTile.className = 'metric-tile';
+  const eqLabel = document.createElement('div');
+  eqLabel.className = 'metric-tile__label label-text';
+  eqLabel.textContent = 'Evidence Quality';
+  eqTile.appendChild(createEvidenceQuality(m.evidenceQuality, { showLabel: true }));
+  eqTile.appendChild(eqLabel);
+  panel.appendChild(eqTile);
+
+  // Representation Score (highlight)
+  panel.appendChild(createMetricTile({
+    value: m.representationScore,
+    label: 'Representation Score',
+    sublabel: '/100',
+    highlight: true,
+    tooltip: 'Composite score reflecting overall female representation quality',
+  }));
+
+  wrapper.appendChild(panel);
+
+  // ── 4. Female-Specific Findings ──
+  if (!audit) wrapper.appendChild(createFindingsSection(condition));
 
   // ── 5. Gap Classification Panel ──
   const gapSection = document.createElement('section');
@@ -3502,7 +3533,10 @@ const routes = [
   },
   {
     pattern: /^\/conditions\/adhd\/pilot\/?$/,
-    handler: main => window.renderVerityAdhdPilotPage(main),
+    handler: main => {
+      window.renderVerityAdhdPilotPage(main);
+      addAuditFindings(main);
+    },
   },
   {
     pattern: /^\/?$/,
