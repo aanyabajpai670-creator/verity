@@ -3586,29 +3586,115 @@ function resolveRoute() {
   renderNotFoundPage(main);
 }
 
-/**
- * Attach scroll listener to toggle `.scrolled` class on the navbar.
- * Adds a subtle border when the user scrolls past 10px.
- */
+// Coordinates follow the 805 × 285 header PNG. Keep the V fixed while the
+// right arm of the y narrows to match the V's outer diagonal.
+function setupLogoMotion(img) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !img || !window.Path2D) return;
+
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  canvas.className = img.className;
+  canvas.style.cssText = img.style.cssText;
+  canvas.setAttribute('aria-hidden', 'true'); // The home link has an accessible name.
+
+  const mark = new Path2D('M0 0H270L99 285H0Z');
+  const letters = new Path2D('M270 0H470V74H538V0H805V78H746L715 172L669 275V285H99Z');
+  const arm = [[745, 81], [795, 81], [721, 274], [672, 274]];
+  const edge = [[183, 99], [200, 99], [119, 232], [119, 202]];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const smooth = x => x * x * (3 - 2 * x);
+  let progress = window.scrollY > 48 ? 1 : 0;
+  let target = progress;
+  let frame;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (progress === 0) {
+      ctx.drawImage(img, 0, 0);
+      return;
+    }
+    ctx.save();
+    ctx.clip(mark);
+    ctx.drawImage(img, 0, 0);
+    ctx.restore();
+    if (progress === 1) return;
+
+    const fade = smooth(Math.min(1, progress / 0.38));
+    const pull = -16 * fade;
+    if (fade < 1) {
+      ctx.save();
+      ctx.globalAlpha = 1 - fade;
+      ctx.translate(pull, 0);
+      ctx.save();
+      ctx.clip(letters);
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
+      ctx.translate(505, 40);
+      ctx.rotate(1.32 * fade);
+      ctx.drawImage(img, 470, 5, 68, 69, -35, -35, 68, 69);
+      ctx.restore();
+    }
+
+    // Release the stroke near the end of the fade, then ease into the V.
+    const u = Math.max(0, (progress - 0.24) / 0.76);
+    const p = 1 - (1 - u) ** 4 * (1 + 4 * u);
+    ctx.save();
+    ctx.globalAlpha = 1 - smooth(Math.max(0, (p - 0.994) / 0.006));
+    ctx.fillStyle = '#454545';
+    ctx.beginPath();
+    arm.forEach(([x, y], i) => {
+      const px = (x + pull) * (1 - p) + edge[i][0] * p;
+      const py = y * (1 - p) + edge[i][1] * p;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.fill();
+    ctx.restore();
+  }
+
+  draw();
+  img.replaceWith(canvas);
+  return function updateLogo(y) {
+    const next = y > 48 ? 1 : y < 12 ? 0 : target;
+    if (next === target) return;
+    target = next;
+    window.cancelAnimationFrame(frame);
+    let last = performance.now();
+    function tick(now) {
+      const step = Math.max(0, now - last) / 440;
+      last = now;
+      progress = reduced.matches ? target :
+        progress + Math.sign(target - progress) * Math.min(step, Math.abs(target - progress));
+      draw();
+      if (progress !== target) frame = window.requestAnimationFrame(tick);
+    }
+    frame = window.requestAnimationFrame(tick);
+  };
+}
+
 function setupNavbarScrollBehavior() {
   const navbar = document.getElementById('navbar');
   if (!navbar) return;
 
-  let ticking = false;
-
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        if (window.scrollY > 10) {
-          navbar.classList.add('scrolled');
-        } else {
-          navbar.classList.remove('scrolled');
-        }
-        ticking = false;
-      });
-      ticking = true;
+  // Leave the prerendered image in place until it can be drawn.
+  const img = navbar.querySelector('.navbar__logo-img');
+  let updateLogo;
+  function enhance() {
+    if (img.naturalWidth === 805 && img.naturalHeight === 285) {
+      updateLogo = setupLogoMotion(img);
     }
-  }, { passive: true });
+  }
+  if (img?.complete) enhance();
+  else img?.addEventListener('load', enhance, { once: true });
+
+  function onScroll() {
+    navbar.classList.toggle('scrolled', window.scrollY > 10);
+    updateLogo?.(window.scrollY);
+  }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
 }
 
 /**
