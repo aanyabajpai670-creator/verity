@@ -14,12 +14,12 @@ window.verityAdhdPilot = {
   "included": 384,
   "excluded": 96,
   "eligibilityUnresolved": 20,
-  "inclusionKnown": 146,
-  "inclusionYes": 134,
-  "proportionN": 86,
-  "proportionMedian": 32.30278225806451,
-  "disaggregationKnown": 255,
-  "disaggregationYes": 102,
+  "inclusionKnown": 173,
+  "inclusionYes": 161,
+  "proportionN": 98,
+  "proportionMedian": 32.70234409553295,
+  "disaggregationKnown": 254,
+  "disaggregationYes": 100,
   "evidenceRating": null,
   "screenedCorpus": null,
   "components": [
@@ -51,7 +51,7 @@ window.verityAdhdPilot = {
   "score": null,
   "provisional": {
     "label": "Provisional evidence score",
-    "score": 53.09659660848431,
+    "score": 53.39659556057882,
     "availableWeight": 85,
     "totalWeight": 100,
     "coveragePercent": 85,
@@ -60,12 +60,12 @@ window.verityAdhdPilot = {
       {
         "name": "Female inclusion",
         "weight": 25,
-        "numerator": 134,
-        "denominator": 146,
-        "rate": 91.78082191780823,
+        "numerator": 161,
+        "denominator": 173,
+        "rate": 93.0635838150289,
         "median": null,
-        "subscore": 91.78082191780823,
-        "contribution": 22.945205479452056,
+        "subscore": 93.0635838150289,
+        "contribution": 23.265895953757227,
         "available": true,
         "reason": null
       },
@@ -73,23 +73,23 @@ window.verityAdhdPilot = {
         "name": "Median female participant proportion",
         "weight": 25,
         "numerator": null,
-        "denominator": 86,
+        "denominator": 98,
         "rate": null,
-        "median": 32.30278225806451,
-        "subscore": 64.60556451612902,
-        "contribution": 16.151391129032255,
+        "median": 32.70234409553295,
+        "subscore": 65.4046881910659,
+        "contribution": 16.351172047766475,
         "available": true,
         "reason": null
       },
       {
         "name": "Sex-disaggregated analysis",
         "weight": 35,
-        "numerator": 102,
-        "denominator": 255,
-        "rate": 40.0,
+        "numerator": 100,
+        "denominator": 254,
+        "rate": 39.37007874015748,
         "median": null,
-        "subscore": 40.0,
-        "contribution": 14.0,
+        "subscore": 39.37007874015748,
+        "contribution": 13.779527559055119,
         "available": true,
         "reason": null
       },
@@ -116,21 +116,21 @@ window.verityAdhdPilot = {
     "sampleRecords": 500,
     "sampleCounts": {
       "include": 384,
-      "exclude": 96,
       "unresolved": 20,
-      "womenIncluded": 134,
-      "sexDisaggregated": 102,
+      "exclude": 96,
+      "womenIncluded": 161,
+      "sexDisaggregated": 100,
       "femaleOnly": 5
     },
     "projectedCounts": {
       "include": 9485,
-      "exclude": 2372,
       "unresolved": 494,
-      "womenIncluded": 3311,
-      "sexDisaggregated": 2521,
+      "exclude": 2372,
+      "womenIncluded": 3978,
+      "sexDisaggregated": 2471,
       "femaleOnly": 124
     },
-    "weightedObservedMedian": 32.3475,
+    "weightedObservedMedian": 32.773109243697476,
     "method": "Each sampled record is weighted by PubMed candidate count divided by sampled count within its five-year stratum. Projected categories use observed decisions or evidence only.",
     "strata": [
       {
@@ -142,8 +142,9 @@ window.verityAdhdPilot = {
           "include": 24,
           "unresolved": 6,
           "exclude": 15,
-          "sexDisaggregated": 8,
-          "womenIncluded": 7
+          "womenIncluded": 9,
+          "sexDisaggregated": 7,
+          "femaleOnly": 0
         }
       },
       {
@@ -154,9 +155,9 @@ window.verityAdhdPilot = {
         "sampleCounts": {
           "exclude": 25,
           "include": 56,
-          "sexDisaggregated": 15,
-          "womenIncluded": 18,
           "unresolved": 5,
+          "womenIncluded": 23,
+          "sexDisaggregated": 15,
           "femaleOnly": 1
         }
       },
@@ -167,11 +168,11 @@ window.verityAdhdPilot = {
         "weight": 24.59504132231405,
         "sampleCounts": {
           "include": 92,
-          "womenIncluded": 30,
           "unresolved": 3,
           "exclude": 26,
-          "femaleOnly": 1,
-          "sexDisaggregated": 15
+          "womenIncluded": 33,
+          "sexDisaggregated": 15,
+          "femaleOnly": 1
         }
       },
       {
@@ -181,11 +182,11 @@ window.verityAdhdPilot = {
         "weight": 24.671755725190838,
         "sampleCounts": {
           "include": 110,
-          "sexDisaggregated": 30,
-          "womenIncluded": 33,
           "exclude": 16,
-          "femaleOnly": 2,
-          "unresolved": 5
+          "unresolved": 5,
+          "womenIncluded": 44,
+          "sexDisaggregated": 29,
+          "femaleOnly": 2
         }
       },
       {
@@ -195,10 +196,10 @@ window.verityAdhdPilot = {
         "weight": 24.76068376068376,
         "sampleCounts": {
           "include": 102,
-          "womenIncluded": 46,
-          "sexDisaggregated": 34,
           "exclude": 14,
           "unresolved": 1,
+          "womenIncluded": 52,
+          "sexDisaggregated": 34,
           "femaleOnly": 1
         }
       }
@@ -260,5 +261,6 @@ window.verityAdhdPilot = {
       "source": "original-pass abstract"
     }
   ],
-  "pipeline_version": "62eeae4ebf7c"
+  "pipeline_version": "62eeae4ebf7c",
+  "release": "January 2027"
 };

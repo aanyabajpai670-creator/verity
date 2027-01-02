@@ -53,7 +53,7 @@ function shape(path, title, description) {
     } };
   }
   if (path === '/methodology') {
-    return { ...schema, '@type': 'TechArticle', dateModified: '2026-12-08', author: { '@type': 'Organization', name: 'Verity' } };
+    return { ...schema, '@type': 'TechArticle', dateModified: '2027-01-01', author: { '@type': 'Organization', name: 'Verity' } };
   }
   if (!path.startsWith('/conditions/')) return schema;
 
@@ -72,7 +72,7 @@ function shape(path, title, description) {
     temporalCoverage: '2000/2024', measurementTechnique: origin + '/methodology',
     distribution: {
       '@type': 'DataDownload', encodingFormat: 'text/csv',
-      contentUrl: origin + '/assets/adhd-pilot-records.csv',
+      contentUrl: origin + '/assets/adhd-january-2027.csv',
     },
   }];
 }

@@ -59,7 +59,7 @@
     paragraph(section, 'The original score weighted female inclusion at 30%, female-only studies at 20%, sex-disaggregated analysis at 30% and evidence quality at 20%. The Gap Index uses this framework across conditions.');
     topic(section, 'Revised study-level audit',
       'The revised method follows the Verity methodology specification. It defines a PubMed corpus for 2000–2024, records the search and sampling procedure, and screens original human research against explicit eligibility criteria. The ADHD pilot tests this workflow on a fixed, date-stratified sample of 500 candidate publications drawn from a larger search corpus.');
-    paragraph(section, 'The pipeline retrieves title and abstract records, and article text where openly available. An AI model proposes study-level codes for eligibility, enrollment, reporting and study design. Every proposed value is tied to an exact quoted excerpt and a publication identifier. Deterministic code then checks that each excerpt appears in the saved source, reconciles conflicting values, calculates proportions only from paired counts, and keeps unresolved fields as unknown rather than guessing.');
+    paragraph(section, 'The pipeline retrieves title and abstract records, and article text where openly available. An AI model proposes study-level codes for eligibility, enrollment, reporting and study design. Every proposed value is tied to an exact quoted excerpt and a publication identifier. Deterministic code then checks that each excerpt appears in the saved source, reconciles conflicting values, uses reported percentages or calculates proportions from counts for the same cohort, and keeps unresolved fields as unknown rather than guessing.');
     paragraph(section, 'AI-proposed codes are reviewed and corrected against the saved sources; corrected values are recorded with their quote and scope in a separate field ledger. Coding is assisted, not independently validated: there is no completed double-coding, adjudication or inter-rater agreement study behind these figures. Coverage of full text is partial, because many articles are closed access.');
     section.append(makeTable(['Component', 'Weight', 'Scoring and rationale'], [
       ['Female inclusion', '25%', 'The percentage of eligible studies that included at least one female participant measures how widely women are enrolled.'],
@@ -75,7 +75,7 @@
       'While coverage is incomplete, the pilot also reports a provisional evidence score. It keeps the same four components and the same weights. Each component is calculated only from records with a supported decision, and its numerator and denominator are shown. Unknown values are excluded from the denominators and are never converted to zero or to “not reported”. An unavailable component keeps its weight and is reported as a gap instead of being dropped or reweighted, so the provisional value states how many of the 100 weight points it actually covers.');
     paragraph(section, 'The provisional score is not comparable to a complete score, and it does not replace the March 2025 Gap Index figures. Incomplete reporting, unresolved eligibility and limited full-text access can bias it in either direction. Every record behind it, including its coded values, unknown fields and review status, is published in the downloadable study ledger.');
     paragraph(section, 'The original hosted extraction ran on part of the ADHD sample, and 25 abstracts have initial independent human labels. Larger benchmark validation, double coding, and review of unresolved or conflicting evidence remain outstanding. The pilot does not change the March 2025 Gap Index scores.');
-    paragraph(section, 'The ADHD pilot release is documented in the 8 December 2026 methodology revision.');
+    paragraph(section, 'Appendix D of the January 2027 methodology documents the review of 32 publications and the evidence for each decision.');
     section.append(link('Explore ADHD research representation →', '/conditions/adhd/pilot'));
     return section;
   }
@@ -106,7 +106,7 @@
           : c.numerator === null ? `${format(c.denominator)} records`
             : `${format(c.numerator)} of ${format(c.denominator)}`,
         c.available ? format(Math.round(c.subscore * 10) / 10) : 'Pending',
-        c.available ? format(Math.round(c.contribution * 10) / 10) : '—',
+        c.available ? c.contribution.toFixed(2) : '—',
       ]),
     ], 'Provisional evidence score components');
   }
@@ -136,10 +136,10 @@
     if (onOverview) section.classList.add('condition-coverage');
     section.append(element(onOverview ? 'h2' : 'h3', 'Reporting coverage and uncertainty', 'heading-md pilot-coverage__heading'));
     if (onOverview) section.append(element('p',
-      'Revised ADHD study-level audit. The representation metrics above are separate March 2025 estimates.',
+      'January 2027 ADHD publication audit. The representation metrics above are separate March 2025 estimates.',
       'pilot-coverage__summary'));
     section.append(element('p',
-      `All ${format(included)} included studies are shown. ${format(known)} have a documented inclusion decision; ${format(unknown)} remain unresolved.`,
+      `Of ${format(included)} eligible papers, ${format(known)} provided enough evidence to determine whether girls or women participated. The other ${format(unknown)} remain open.`,
       'pilot-coverage__summary'));
 
     const segments = [
@@ -182,7 +182,7 @@
     paragraph(note,
       `In the revised audit, the ${pctLabel(yes, known)} available-case inclusion rate uses only the ${format(known)} studies with a documented decision. It does not describe all ${format(included)} included studies.`);
     paragraph(note,
-      'Unresolved studies are not negative results. Available-case percentages may be affected by systematic differences in reporting and source availability. Missingness may be non-random, but this has not been established.');
+      'An unresolved field means the available evidence could not answer that question. For example, a paper can give total enrollment without specifying how many participants were female. We keep the total and leave the female count open.');
     section.append(note);
     return section;
   }
@@ -216,30 +216,30 @@
     row.append(
       metric('PubMed records found', format(databaseRecords),
         `${format(sampleRecords)} sampled for screening`),
-      metric('Included studies', format(sampleCounts.include),
+      metric('Eligible publications', format(sampleCounts.include),
         `of ${format(sampleRecords)} sampled records`, `~${format(projectedCounts.include)} projected`),
-      metric('Studies including women', pctLabel(sampleCounts.womenIncluded, data.inclusionKnown),
+      metric('Papers including girls or women', pctLabel(sampleCounts.womenIncluded, data.inclusionKnown),
         `${format(sampleCounts.womenIncluded)} of ${format(data.inclusionKnown)} with a documented decision`,
-        `at least ~${format(projectedCounts.womenIncluded)} projected`),
+        `~${format(projectedCounts.womenIncluded)} projected`),
       metric('Female-only studies', pctLabel(sampleCounts.femaleOnly, data.proportionN),
         `${format(sampleCounts.femaleOnly)} of ${format(data.proportionN)} with a usable proportion`,
-        `at least ~${format(projectedCounts.femaleOnly)} projected`),
+        `~${format(projectedCounts.femaleOnly)} projected`),
       metric('Sex-disaggregated analysis', pctLabel(sampleCounts.sexDisaggregated, data.disaggregationKnown),
-        `${format(sampleCounts.sexDisaggregated)} of ${format(data.disaggregationKnown)} with a coded level`,
-        `at least ~${format(projectedCounts.sexDisaggregated)} projected`),
+        `${format(sampleCounts.sexDisaggregated)} of ${format(data.disaggregationKnown)} with enough evidence to assess reporting`,
+        `~${format(projectedCounts.sexDisaggregated)} projected`),
     );
     block.append(row);
 
     block.append(coverageSection(data));
 
     block.append(element('p',
-      'Sampled records are the publications screened for this pilot. Included studies are the sampled records that met eligibility. Projections scale the sampled evidence to the wider search corpus and are labelled “at least”, because a record with an unknown field is not counted.',
+      'The January review of 32 papers confirmed female participation in 27 more publications. Across the 98 papers with a documented female share, the median was 32.7%. Each paper counts once, regardless of sample size.',
       'pilot-audit__note'));
 
     const links = element('div', null, 'pilot-links');
-    const download = link('Download the public study ledger (CSV) ↓', 'assets/adhd-pilot-records.csv');
-    download.download = 'verity-adhd-pilot-records.csv';
-    links.append(download, link('Read the methodology →', '/about'));
+    const download = link('January 2027 data (CSV) ↓', '/assets/adhd-january-2027.csv');
+    download.download = 'verity-adhd-january-2027.csv';
+    links.append(download, link('Full methodology (PDF) →', '/methodology.pdf'), link('December 2026 data (CSV)', '/assets/adhd-pilot-records.csv'));
     block.append(links);
     return block;
   }
@@ -252,7 +252,7 @@
     const title = element('h2', 'ADHD Research Representation', 'display-lg');
     title.id = 'adhd-pilot-title';
     section.append(title);
-    paragraph(section, 'An AI-assisted audit of participant enrollment and reporting in ADHD research. These figures come from the revised study-level audit; the ADHD overview keeps the separate March 2025 estimates.');
+    paragraph(section, 'January 2027 ADHD audit. Of 161 publications that enrolled girls or women, 96 reported an outcome analysis by sex, 58 did not and 7 remained unresolved. Among the 154 we could assess, 37.7% lacked this analysis. The March 2025 Gap Index uses a separate method.');
     const data = window.verityAdhdPilot;
     if (!data?.projection) {
       paragraph(section, 'The pilot snapshot is currently unavailable.');
@@ -276,14 +276,14 @@
     const estimate = number => `~${format(number)}`;
     const median = data.proportionMedian === null ? 'Unavailable' : `${format(data.proportionMedian)}%`;
     section.append(detailsSection('Coverage of the 500 sampled records', content => {
-      paragraph(content, 'The first three rows account for the whole sample. The remaining rows describe results within the provisionally included studies. Counts of included studies with women, female-only studies and sex-disaggregated results are minimums: a study with an unknown field is not counted, so the projected figures can only rise as unknowns are resolved.');
+      paragraph(content, 'The first three rows cover all 500 records. The remaining rows use eligible publications with evidence for each measure. Projections apply five-year sampling weights to observed counts. They are estimates and can change as evidence is reviewed.');
       content.append(makeTable(['Measure', 'In the sample', 'Projected to the database search'], [
         ['Provisionally included', format(sampleCounts.include), estimate(projectedCounts.include)],
         ['Excluded', format(sampleCounts.exclude), estimate(projectedCounts.exclude)],
         ['Eligibility unresolved', format(sampleCounts.unresolved), estimate(projectedCounts.unresolved)],
-        ['Studies including women', `${format(sampleCounts.womenIncluded)} of ${format(data.inclusionKnown)}`, `at least ${estimate(projectedCounts.womenIncluded)}`],
-        ['Female-only studies', `${format(sampleCounts.femaleOnly)} of ${format(data.proportionN)}`, `at least ${estimate(projectedCounts.femaleOnly)}`],
-        ['Studies reporting results by sex', `${format(sampleCounts.sexDisaggregated)} of ${format(data.disaggregationKnown)}`, `at least ${estimate(projectedCounts.sexDisaggregated)}`],
+        ['Papers including girls or women', `${format(sampleCounts.womenIncluded)} of ${format(data.inclusionKnown)}`, `${estimate(projectedCounts.womenIncluded)}`],
+        ['Female-only studies', `${format(sampleCounts.femaleOnly)} of ${format(data.proportionN)}`, `${estimate(projectedCounts.femaleOnly)}`],
+        ['Studies reporting results by sex', `${format(sampleCounts.sexDisaggregated)} of ${format(data.disaggregationKnown)}`, `${estimate(projectedCounts.sexDisaggregated)}`],
         ['Median female participation', median, 'Available for the sample'],
       ], 'ADHD sample and database projections'));
       content.append(makeTable(['Publication years', 'PubMed records', 'Sampled records', 'Records represented per sample'],
@@ -304,7 +304,7 @@
         scoreMeaning);
       paragraph(content, 'The provisional score is not comparable to a complete score, and it does not replace the March 2025 Gap Index figures. Incomplete reporting, unresolved eligibility and limited full-text access can bias it in either direction. Every record behind it, including its coded values, unknown fields and review status, is published in the downloadable study ledger.');
       paragraph(content, 'Coding is AI-assisted and reviewed against saved sources, but not independently validated: there is no completed double-coding, adjudication or inter-rater agreement study behind these figures. Coverage of full text is partial, because many articles are closed access.');
-      paragraph(content, 'The ADHD pilot release is documented in the 8 December 2026 methodology revision.');
+      paragraph(content, 'Appendix D of the January 2027 methodology documents the review of 32 publications and the evidence for each decision.');
     }));
 
     if (data.examples?.length) {

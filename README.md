@@ -94,7 +94,7 @@ Open `http://127.0.0.1:8000`. The local server serves the generated pages and th
 - `/conditions/adhd/pilot` — ADHD audit snapshot, scoring inputs, and source-linked evidence
 - `/about` — Project information and corrections
 - `/methodology` — Research methods and scoring rules
-- `/methodology.pdf` — Full research methodology, revised 8 December 2026
+- `/methodology.pdf` — Full research methodology, revised January 2027
 
 Use the profile citations and methodology notes to follow a finding back to its source. The assistant is for general questions about Verity's data and does not provide personal diagnosis or treatment advice.
 

@@ -2007,8 +2007,8 @@ hero.appendChild(dotsCanvas);
 
   const statsData = [
     { target: 500, suffix: '', prefix: '', label: 'publications sampled in the ADHD pilot' },
-    { target: 146, suffix: ' of 384', prefix: '', label: 'included ADHD publications with a supported female-inclusion decision' },
-    { target: 102, suffix: ' of 255', prefix: '', label: 'ADHD publications with a qualifying analysis by sex among those with a supported decision' },
+    { target: 173, suffix: ' of 384', prefix: '', label: 'eligible papers where we could determine whether girls or women participated' },
+    { target: 100, suffix: ' of 254', prefix: '', label: 'papers reporting an analysis by sex among those we could assess' },
   ];
 
   statsData.forEach(stat => {
@@ -2033,7 +2033,7 @@ hero.appendChild(dotsCanvas);
 
   const problemText = document.createElement('p');
   problemText.className = 'problem-section__text body-lg';
-  problemText.textContent = 'The ADHD pilot records who was included, what share of participants were female and whether outcomes were analyzed by sex. The results show where evidence could be confirmed and where it remains unresolved.';
+  problemText.textContent = 'In January 2027, we revisited 32 ADHD papers and confirmed female participation in 27 more. Of 154 papers that included girls or women and had enough evidence to assess reporting, 58 (37.7%) did not report an outcome analysis by sex.';
   const pilotLink = document.createElement('a');
   pilotLink.href = '/conditions/adhd/pilot';
   pilotLink.className = 'research-link';
@@ -2538,7 +2538,7 @@ function addAuditFindings(audit) {
   findings.querySelector('h2').after(source);
   metrics.after(findings);
   const download = metrics.querySelector('a[download]');
-  if (download) download.href = '/assets/adhd-pilot-records.csv';
+  if (download) download.href = '/assets/adhd-january-2027.csv';
 }
 
 /**
@@ -3514,7 +3514,7 @@ function renderMethodologyPage(main) {
   heading.textContent = 'How Verity measures female representation';
   const revision = document.createElement('p');
   revision.className = 'body-md';
-  revision.textContent = 'Research methodology revised 8 December 2026';
+  revision.textContent = 'Research methodology revised January 2027';
   const pdf = document.createElement('a');
   pdf.className = 'research-link';
   pdf.href = '/methodology.pdf';
