@@ -75,7 +75,6 @@
       'While coverage is incomplete, the pilot also reports a provisional evidence score. It keeps the same four components and the same weights. Each component is calculated only from records with a supported decision, and its numerator and denominator are shown. Unknown values are excluded from the denominators and are never converted to zero or to “not reported”. An unavailable component keeps its weight and is reported as a gap instead of being dropped or reweighted, so the provisional value states how many of the 100 weight points it actually covers.');
     paragraph(section, 'The provisional score is not comparable to a complete score, and it does not replace the March 2025 Gap Index figures. Incomplete reporting, unresolved eligibility and limited full-text access can bias it in either direction. Every record behind it, including its coded values, unknown fields and review status, is published in the downloadable study ledger.');
     paragraph(section, 'The original hosted extraction ran on part of the ADHD sample, and 25 abstracts have initial independent human labels. Larger benchmark validation, double coding, and review of unresolved or conflicting evidence remain outstanding. The pilot does not change the March 2025 Gap Index scores.');
-    paragraph(section, 'Appendix D of the January 2027 methodology documents the review of 32 publications and the evidence for each decision.');
     section.append(link('Explore ADHD research representation →', '/conditions/adhd/pilot'));
     return section;
   }
@@ -134,18 +133,18 @@
 
     const section = element('section', null, 'pilot-coverage');
     if (onOverview) section.classList.add('condition-coverage');
-    section.append(element(onOverview ? 'h2' : 'h3', 'Reporting coverage and uncertainty', 'heading-md pilot-coverage__heading'));
+    section.append(element(onOverview ? 'h2' : 'h3', 'Female participation across eligible papers', 'heading-md pilot-coverage__heading'));
     if (onOverview) section.append(element('p',
       'January 2027 ADHD publication audit. The representation metrics above are separate March 2025 estimates.',
       'pilot-coverage__summary'));
     section.append(element('p',
-      `Of ${format(included)} eligible papers, ${format(known)} provided enough evidence to determine whether girls or women participated. The other ${format(unknown)} remain open.`,
+      `The January 2027 dataset records a decision for ${format(known)} of ${format(included)} eligible papers. The remaining ${format(unknown)} are excluded from the participation rate.`,
       'pilot-coverage__summary'));
 
     const segments = [
-      { key: 'yes', label: 'Confirmed female inclusion', value: yes },
-      { key: 'no', label: 'Confirmed absence of female participation', value: no },
-      { key: 'unknown', label: 'Inclusion status unresolved', value: unknown },
+      { key: 'yes', label: 'Female participation confirmed', value: yes },
+      { key: 'no', label: 'Confirmed male-only enrollment', value: no },
+      { key: 'unknown', label: 'Unresolved in this dataset', value: unknown },
     ];
 
     const bar = element('div', null, 'pilot-coverage__bar');
@@ -180,10 +179,31 @@
 
     const note = element('div', null, 'pilot-coverage__note');
     paragraph(note,
-      `In the revised audit, the ${pctLabel(yes, known)} available-case inclusion rate uses only the ${format(known)} studies with a documented decision. It does not describe all ${format(included)} included studies.`);
-    paragraph(note,
-      'An unresolved field means the available evidence could not answer that question. For example, a paper can give total enrollment without specifying how many participants were female. We keep the total and leave the female count open.');
+      `Among the ${format(known)} papers with a decision, ${format(yes)} (${pctLabel(yes, known)}) included girls or women. The percentages above use all ${format(included)} eligible papers.`);
     section.append(note);
+
+    const reasons = [
+      ['No clear statement about female participation in the material reviewed', 114],
+      ['Sex used for matching or analysis without identifying who participated', 32],
+      ['Only male counts, percentages or subgroup results given', 28],
+      ['Women mentioned as mothers or informants outside the study group', 16],
+      ['Other', 21],
+    ];
+    const breakdown = detailsSection(`Why ${format(unknown)} papers are marked unresolved`, content => {
+      paragraph(content, 'Each paper appears once. These reasons describe the evidence reviewed for this dataset. A full paper or supplement may contain more information.');
+      content.append(makeTable(['Reason', 'Papers', 'Share of unresolved'],
+        reasons.map(([reason, count]) => [reason, format(count), pctLabel(count, unknown)]),
+        'Reasons for unresolved female participation'));
+      paragraph(content, 'Other includes 15 papers with evidence that needs checking against the study group, 5 with participation decisions missed in the published dataset and 1 with a citation to a different study. The counts here preserve the published figures.');
+    });
+    breakdown.id = 'unresolved';
+    breakdown.setAttribute('open', '');
+    section.append(breakdown);
+    section.append(detailsSection('Outcome reporting and eligibility', content => {
+      paragraph(content, 'For 130 eligible papers, we could not determine whether the authors analyzed outcomes by sex. The review had only an abstract for 127, neither an abstract nor a full paper for 2, and a citation to a different study for 1. An abstract can omit analyses that appear in the full paper.');
+      paragraph(content, 'Of those 130 papers, 123 also had unresolved female participation. Across both questions, 218 distinct eligible papers had at least one unresolved field.');
+      paragraph(content, 'Separately, 20 of the 500 sampled records lacked enough information to confirm eligibility, including whether the study met the minimum of 30 distinct participants. They are outside the 384 eligible papers.');
+    }));
     return section;
   }
 
@@ -233,7 +253,7 @@
     block.append(coverageSection(data));
 
     block.append(element('p',
-      'The January review of 32 papers confirmed female participation in 27 more publications. Across the 98 papers with a documented female share, the median was 32.7%. Each paper counts once, regardless of sample size.',
+      'Across the 98 papers with a documented female share, the median was 32.7%. Each paper counts once, regardless of sample size.',
       'pilot-audit__note'));
 
     const links = element('div', null, 'pilot-links');
@@ -252,7 +272,7 @@
     const title = element('h2', 'ADHD Research Representation', 'display-lg');
     title.id = 'adhd-pilot-title';
     section.append(title);
-    paragraph(section, 'January 2027 ADHD audit. Of 161 publications that enrolled girls or women, 96 reported an outcome analysis by sex, 58 did not and 7 remained unresolved. Among the 154 we could assess, 37.7% lacked this analysis. The March 2025 Gap Index uses a separate method.');
+    paragraph(section, 'Of the 161 papers that documented female participation, 96 reported an outcome analysis by sex, 58 did not and 7 remained unresolved. Among the 154 we could assess, 37.7% lacked this analysis. The March 2025 Gap Index uses a separate method.');
     const data = window.verityAdhdPilot;
     if (!data?.projection) {
       paragraph(section, 'The pilot snapshot is currently unavailable.');
@@ -291,10 +311,7 @@
           `${period.start}–${period.start + 4}`, format(period.databaseRecords), format(period.sampleRecords),
           period.weight.toFixed(2),
         ]), 'Publication year sampling'));
-      const unresolved = sampleCounts.unresolved;
-      const unresolvedSex = data.included - data.disaggregationKnown;
-      paragraph(content, `${format(unresolved)} sampled records still lack an eligibility decision, and many included records have unknown enrollment or reporting fields. Those records are excluded from each component denominator rather than being counted as zero, so the provisional score covers only the evidence that has been reviewed. The downloadable ledger lists every record with its coded values, its unknown fields and its review status.`);
-      paragraph(content, `Some reporting fields stay unknown because the evidence could not be retrieved, not because the study was shown to omit the analysis. Every target was queried in Europe PMC and checked for an open-access copy, and publisher and repository pages that returned no readable article were recorded. For sex reporting specifically, ${format(unresolvedSex)} included records remain unresolved after those attempts. They are excluded from the denominator, which means the sex-disaggregated rate can move in either direction as they are resolved. A record is re-opened when institutional access, interlibrary loan or a publisher-permitted copy becomes available.`);
+      paragraph(content, 'The participation and outcome measures use separate denominators. The breakdown above explains which papers each measure excludes.');
     }));
 
     section.append(detailsSection('Limitations and how to read this', content => {
@@ -304,7 +321,6 @@
         scoreMeaning);
       paragraph(content, 'The provisional score is not comparable to a complete score, and it does not replace the March 2025 Gap Index figures. Incomplete reporting, unresolved eligibility and limited full-text access can bias it in either direction. Every record behind it, including its coded values, unknown fields and review status, is published in the downloadable study ledger.');
       paragraph(content, 'Coding is AI-assisted and reviewed against saved sources, but not independently validated: there is no completed double-coding, adjudication or inter-rater agreement study behind these figures. Coverage of full text is partial, because many articles are closed access.');
-      paragraph(content, 'Appendix D of the January 2027 methodology documents the review of 32 publications and the evidence for each decision.');
     }));
 
     if (data.examples?.length) {

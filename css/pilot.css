@@ -116,3 +116,12 @@
   .pilot-metrics__row{grid-template-columns:1fr}
   .pilot-metric{padding:var(--space-2) 0}
 }
+
+#unresolved { scroll-margin-top: 6rem; }
+#unresolved .research-table { width: 100%; min-width: 0; table-layout: auto; }
+#unresolved .research-table :is(td, th):nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+#unresolved .research-table th { white-space: normal; }
+#unresolved .research-table tbody tr:last-child { background: var(--color-warm-white); }
+@media(max-width: 600px) {
+  #unresolved .research-table :is(td, th) { font-size: .83rem; padding: .6rem .3rem; overflow-wrap: anywhere; }
+}

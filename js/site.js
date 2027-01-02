@@ -2033,7 +2033,7 @@ hero.appendChild(dotsCanvas);
 
   const problemText = document.createElement('p');
   problemText.className = 'problem-section__text body-lg';
-  problemText.textContent = 'In January 2027, we revisited 32 ADHD papers and confirmed female participation in 27 more. Of 154 papers that included girls or women and had enough evidence to assess reporting, 58 (37.7%) did not report an outcome analysis by sex.';
+  problemText.textContent = 'Of 154 papers that included girls or women and had enough evidence to assess reporting, 58 (37.7%) did not report an outcome analysis by sex.';
   const pilotLink = document.createElement('a');
   pilotLink.href = '/conditions/adhd/pilot';
   pilotLink.className = 'research-link';
